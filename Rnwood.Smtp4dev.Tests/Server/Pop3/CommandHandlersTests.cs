@@ -82,6 +82,48 @@ namespace Rnwood.Smtp4dev.Tests.Server.Pop3
             Assert.True(ctx.Authenticated);
         }
 
+        private static ServerOptions TwoUsers() => new()
+        {
+            AuthenticationRequired = true,
+            Users = new[]
+            {
+                new UserOptions { Username = "userA", Password = "secretA", DefaultMailbox = "MailboxA" },
+                new UserOptions { Username = "userB", Password = "secretB", DefaultMailbox = "MailboxB" }
+            }
+        };
+
+        [Theory]
+        [InlineData("userA", "secretB")]
+        [InlineData("userA", "SECRETA")]
+        [InlineData("nobody", "secretA")]
+        public async Task PassCommand_Rejects_Wrong_Credentials_When_Authentication_Required(string username, string password)
+        {
+            var (ctx, ms) = CreateContext(options: TwoUsers());
+
+            await new UserCommand().ExecuteAsync(ctx, username, CancellationToken.None);
+            ms.SetLength(0);
+            await new PassCommand().ExecuteAsync(ctx, password, CancellationToken.None);
+
+            Assert.StartsWith("-ERR", ReadOutput(ms));
+            Assert.False(ctx.Authenticated);
+        }
+
+        [Fact]
+        public async Task UserCommand_Rejects_UserSwitch_After_Authentication()
+        {
+            var (ctx, ms) = CreateContext(options: TwoUsers());
+
+            await new UserCommand().ExecuteAsync(ctx, "userA", CancellationToken.None);
+            await new PassCommand().ExecuteAsync(ctx, "secretA", CancellationToken.None);
+            Assert.True(ctx.Authenticated);
+            ms.SetLength(0);
+
+            await new UserCommand().ExecuteAsync(ctx, "userB", CancellationToken.None);
+
+            Assert.StartsWith("-ERR", ReadOutput(ms));
+            Assert.Equal("userA", ctx.Username);
+        }
+
         [Fact]
         public async Task StatCommand_Requires_Auth_And_Shows_Count_And_Size()
         {
