@@ -40,6 +40,7 @@ These rules apply to the web interface, the API and live notifications when `Web
 - Admins can access all mailboxes, sessions, the server log and settings.
 - Sessions and the server log are for admins only, including a user's own sessions. A session log shows every recipient (including Bcc) of all its messages and the `AUTH` lines with the credentials, and one session can deliver to several mailboxes.
 - Every other user can access only the mailbox in their `DefaultMailbox`: read, mark as read and delete its messages. Relaying, replying, sending and importing are for admins only. A message in another mailbox is reported as not found (404), other refused requests return 403.
+- Each mailbox's copy of a message lists **every** recipient of that message in the web interface and API (`To`, and `Bcc` for recipients not named in the headers), including recipients delivered to other mailboxes. A user can therefore see the addresses of other recipients, including Bcc, of messages delivered to their mailbox. IMAP and POP3 show only the message headers.
 - The web interface hides what the user cannot access. Their settings dialog contains only the **User Settings** stored in the browser.
 - API requests without `mailboxName` use the user's own mailbox.
 - Settings cannot be saved with web authentication on and no admin.
