@@ -175,7 +175,7 @@ Logging is configured through the standard Serilog section in `appsettings.json`
 ## Notes and known limitations (3.19.x)
 
 - `Pop3SecureConnectionRequired` is not enforced.
-- POP3 `PASS` does not validate passwords; when `AuthenticationRequired=true` the username selects a user's `DefaultMailbox`.
+- POP3 `PASS` validates the password only when `AuthenticationRequired=true`.
 - `ValidateBareLineFeed` exists as an internal `ServerOptions` property but is unused and not exposed in `appsettings.json`; do not rely on it.
 - OAuth2/XOAUTH2 authenticated sessions cannot participate in `AuthenticatedUsers`/legacy default-mailbox routing because only password-based credentials are inspected.
 - `GET /api/Server` exposes user passwords and (when editable) relay password; lock settings and protect the API/UI.

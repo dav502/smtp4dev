@@ -38,6 +38,7 @@ These rules apply to the web interface, the API and live notifications when `Web
 - If at least one user has `IsAdmin=true`, only the marked users are admins.
 - If no user is marked, the users whose `DefaultMailbox` is `Default` are the admins.
 - Admins can access all mailboxes, sessions, the server log and settings.
+- Sessions and the server log are for admins only, including a user's own sessions. A session log shows every recipient (including Bcc) of all its messages and the `AUTH` lines with the credentials, and one session can deliver to several mailboxes.
 - Every other user can access only the mailbox in their `DefaultMailbox`: read, mark as read and delete its messages. Relaying, replying, sending and importing are for admins only. A message in another mailbox is reported as not found (404), other refused requests return 403.
 - The web interface hides what the user cannot access. Their settings dialog contains only the **User Settings** stored in the browser.
 - API requests without `mailboxName` use the user's own mailbox.
@@ -45,7 +46,13 @@ These rules apply to the web interface, the API and live notifications when `Web
 
 Set the **Admin** checkbox under **Settings > Users**, or `"IsAdmin": true` in the settings file. Changes apply immediately.
 
-These rules do not cover IMAP and POP3, see [below](#imap-and-pop3-authentication).
+### Other protocols
+
+`WebAuthenticationRequired` only covers the web interface, API and live notifications. IMAP and POP3 have no admins: every user gets only their own `DefaultMailbox`, and only when `AuthenticationRequired=true`, see [below](#imap-and-pop3-authentication).
+
+**To keep users out of each other's mailboxes, set both `WebAuthenticationRequired=true` and `AuthenticationRequired=true`.** `AuthenticationRequired` is `false` by default, and then anyone who can connect can read any user's mailbox over IMAP by logging in with that user's name and any password. Alternatively, do not expose the IMAP and POP3 ports.
+
+SMTP is for submission only and gives no access to stored mail. Any sender can deliver to any mailbox, and messages sent over SMTP are relayed automatically if automatic relaying is configured, whoever sent them. The terminal UI (`--tui`) is not restricted.
 
 ## Web and API authentication
 
@@ -92,8 +99,8 @@ See [OAuth2/XOAUTH2 Authentication](OAuth2-XOAUTH2.md) for complete settings and
 
 ## IMAP and POP3 authentication
 
-- **IMAP**: when `AuthenticationRequired=true`, IMAP login requires a configured username/password and selects the user's `DefaultMailbox`. When false, any login is accepted (the client still sends `LOGIN`) and `Default` mailbox is used. IMAP currently has no TLS listener.
-- **POP3**: `USER`/`PASS` require non-empty values. When `AuthenticationRequired=true`, the username selects a configured user's `DefaultMailbox`; **POP3 does not currently verify the password**. `Pop3SecureConnectionRequired` is exposed but not enforced; use `Pop3TlsMode=ImplicitTls` or network controls. See [IMAP and POP3](IMAP-and-POP3.md).
+- **IMAP**: when `AuthenticationRequired=true`, IMAP login requires a configured username/password and selects the user's `DefaultMailbox`. When false, any login is accepted (the client still sends `LOGIN`); a configured username selects that user's `DefaultMailbox`, any other name the `Default` mailbox. IMAP currently has no TLS listener.
+- **POP3**: `USER`/`PASS` require non-empty values. When `AuthenticationRequired=true`, POP3 login requires a configured username/password and selects the user's `DefaultMailbox`. When false, any login is accepted and the `Default` mailbox is used. `Pop3SecureConnectionRequired` is exposed but not enforced; use `Pop3TlsMode=ImplicitTls` or network controls. See [IMAP and POP3](IMAP-and-POP3.md).
 
 ## Protecting settings and deployments
 

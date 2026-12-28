@@ -33,7 +33,7 @@ smtp4dev includes IMAP and POP3 servers so normal email clients can retrieve and
 
 ### Authentication and mailboxes
 
-- When `AuthenticationRequired=false`, the server accepts any login and uses the default mailbox (`Default`); clients still need to issue an IMAP `LOGIN` command.
+- When `AuthenticationRequired=false`, the server accepts any login; clients still need to issue an IMAP `LOGIN` command. A configured username selects that user's `DefaultMailbox`, any other name the `Default` mailbox.
 - When `AuthenticationRequired=true`, the username/password must match an entry in `Users` (username comparison is case-insensitive; password comparison is exact). After login, the user's `DefaultMailbox` is selected; if it is not set, `Default` is used.
 - Each mailbox has an `INBOX` folder and a `Sent` folder. Additional folders are stored per mailbox and addressed using `/` as the hierarchy delimiter.
 - `INBOX` and `Sent` are default folders and cannot be deleted or renamed. Other folders can be created, renamed and deleted through IMAP.
@@ -87,8 +87,8 @@ Use `--pop3tlsmode=ImplicitTls` (or configuration) for implicit TLS. Example cli
 | Server/host | `localhost` or smtp4dev machine hostname/IP |
 | Port | `110` plain/STARTTLS, or implicit TLS port (commonly `995`) |
 | Encryption | `None`, `STARTTLS`/`STLS` when `Pop3TlsMode=StartTls`, or `SSL/TLS` when `Pop3TlsMode=ImplicitTls` |
-| Username | Any non-empty value; when `AuthenticationRequired=true`, a configured username selects that user's `DefaultMailbox` |
-| Password | Any non-empty value (POP3 `PASS` currently does not validate passwords) |
+| Username | A configured user's name when `AuthenticationRequired=true`, which selects that user's `DefaultMailbox`; otherwise any non-empty value |
+| Password | The user's password when `AuthenticationRequired=true`; otherwise any non-empty value |
 
 ### Supported POP3 operations and behaviour
 
@@ -96,7 +96,7 @@ Supported commands: `USER`, `PASS`, `STAT`, `LIST`, `RETR`, `DELE`, `RSET`, `NOO
 
 - `DELE` deletes the message immediately from the repository; `RSET` is accepted but does not restore already-deleted messages.
 - `UIDL` returns a stable unique identifier for each message.
-- With `AuthenticationRequired=false`, POP3 accesses the `Default` mailbox. With `AuthenticationRequired=true`, the username is matched to a configured user's `DefaultMailbox`; the password is not currently verified by the POP3 server.
+- With `AuthenticationRequired=false`, POP3 accesses the `Default` mailbox. With `AuthenticationRequired=true`, the username and password must match a configured user, whose `DefaultMailbox` is used.
 
 ## Related pages
 

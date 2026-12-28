@@ -110,7 +110,7 @@ To let other containers on the same Docker network reach smtp4dev without publis
 3. **Authentication is not a substitute for TLS**: HTTP Basic authentication sends credentials in base64 over plain HTTP. Use a TLS reverse proxy or smtp4dev Kestrel HTTPS (see [HTTPS for Web Interface](HTTPS-TLS-SSL-for-the-web-interface.md)).
 4. **Do not reuse real credentials**: the `Users` list is shared by web/API, SMTP and IMAP. Use test-only credentials.
 5. **Protect the API**: when settings are editable, `GET /api/Server` returns configured users and the relay password. Set `--locksettings`/`LockSettings=true` or `--nousersettings` where possible, and never expose the API to untrusted clients.
-6. **POP3/IMAP exposure**: IMAP and POP3 use plain TCP by default; POP3 password validation is limited (see [IMAP and POP3](IMAP-and-POP3.md)). Keep them on localhost/internal networks.
+6. **POP3/IMAP exposure**: IMAP and POP3 use plain TCP by default; they only check passwords when `AuthenticationRequired=true` (see [IMAP and POP3](IMAP-and-POP3.md)). Keep them on localhost/internal networks.
 7. **Regular updates**: keep the image updated to receive bug and security fixes.
 8. **Logs**: monitor access and review the Server Log tab/API.
 
